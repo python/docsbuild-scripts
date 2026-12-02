@@ -31,8 +31,8 @@ repos:
     hooks:
       - id: actionlint
 
-  - repo: https://github.com/woodruffw/zizmor-pre-commit
-    rev: v1.19.0
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: v1.33.1
     hooks:
       - id: zizmor
 

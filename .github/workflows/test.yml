@@ -17,10 +17,10 @@ jobs:
         branch: ["3.14", "main"]
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
-    - uses: actions/setup-python@v7
+    - uses: actions/setup-python@v7.1.0
       with:
         python-version: "3.13"
 
@@ -42,7 +42,7 @@ jobs:
         --branches ${{ matrix.branch }}
 
     - name: Upload documentation
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0.2
       with:
         name: www-root-${{ matrix.branch }}
         path: ./www
@@ -58,24 +58,24 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v7.0.1
       with:
         persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v7
+      uses: actions/setup-python@v7.1.0
       with:
         python-version: ${{ matrix.python-version }}
         allow-prereleases: true
 
     - name: Install uv
-      uses: hynek/setup-cached-uv@v2
+      uses: hynek/setup-cached-uv@v2.6.0
 
     - name: Tox tests
       run: uvx --with tox-uv tox -e py
 
     - name: Upload coverage
-      uses: codecov/codecov-action@v7
+      uses: codecov/codecov-action@v7.1.1
       with:
         flags: ${{ matrix.os }}
         name: Python ${{ matrix.python-version }}
