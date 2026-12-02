@@ -1096,7 +1096,15 @@ def main() -> int:
     setup_logging(args.log_directory, args.select_output)
     load_environment_variables()
     if sentry_sdk:
-        sentry_sdk.init()
+        from sentry_sdk.integrations.logging import LoggingIntegration
+
+        sentry_sdk.init(
+            integrations=[
+                # Not enabled by default since sentry-sdk 3.0.
+                # level=None: don't ship every INFO line as a Sentry log.
+                LoggingIntegration(level=None, event_level=logging.ERROR),
+            ]
+        )
 
     if args.select_output is None:
         return build_docs_with_lock(args, "build_docs.lock")
