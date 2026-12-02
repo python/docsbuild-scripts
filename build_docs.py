@@ -73,7 +73,7 @@ import zc.lockfile
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
-    from collections.abc import Collection, Iterator, Sequence, Set
+    from collections.abc import Collection, Generator, Iterator, Sequence, Set
     from typing import Literal
 
 try:
@@ -559,7 +559,7 @@ def edit(file: Path):
 @contextmanager
 def wait_for_lock(
     path: Path, timeout: float = 600, poll_interval: float = 10
-) -> Iterator[None]:
+) -> Generator[None]:
     """Context manager to hold *path* as a lock file, waiting up to *timeout* seconds for it."""
     deadline = perf_counter() + timeout
     while True:
