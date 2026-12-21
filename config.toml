@@ -18,6 +18,10 @@ sphinxopts = [
     "-D latex_elements.fontenc=",
 ]
 
+[languages.de]
+name = "German"
+translated_name = "Deutsch"
+
 [languages.el]
 name = "Greek"
 translated_name = "Ελληνικά"
@@ -42,11 +46,6 @@ sphinxopts = [
     '-D latex_elements.inputenc=',
     '-D latex_elements.fontenc=\\usepackage{fontspec}',
 ]
-
-[languages.bn_IN]
-name = "Bengali"
-translated_name = "বাংলা"
-in_prod = false
 
 [languages.id]
 name = "Indonesian"
@@ -90,6 +89,11 @@ sphinxopts = [
     '-D latex_elements.fontenc=',
     '-D latex_elements.preamble=\\usepackage{kotex}\\setmainhangulfont{UnBatang}\\setsanshangulfont{UnDotum}\\setmonohangulfont{UnTaza}',
 ]
+
+[languages.pa]
+name = "Punjabi"
+translated_name = "ਪੰਜਾਬੀ"
+html_only = true
 
 [languages.pl]
 name = "Polish"
