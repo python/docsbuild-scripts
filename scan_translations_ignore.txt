@@ -1,0 +1,2 @@
+# Digests of the flagged strings that are fine,
+# as given in the log of scan_translations.py.
