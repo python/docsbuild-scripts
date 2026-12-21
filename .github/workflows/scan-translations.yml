@@ -22,10 +22,10 @@ jobs:
     timeout-minutes: 350
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.13"
 
@@ -37,7 +37,7 @@ jobs:
       # What was already scanned: a cache can't be updated, so each run
       # saves a new one and restores the latest.
       - name: Restore the scan cache
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@v6.1.0
         with:
           path: scan-cache
           key: scan-translations-${{ github.run_id }}-${{ github.run_attempt }}
@@ -52,7 +52,7 @@ jobs:
 
       - name: Save the scan cache
         if: always()
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@v6.1.0
         with:
           path: scan-cache
           key: scan-translations-${{ github.run_id }}-${{ github.run_attempt }}
