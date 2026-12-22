@@ -86,10 +86,8 @@ Or run `tox -e cog` (with a clone at `../cpython`) to directly update these tabl
 The [Scan translations](.github/workflows/scan-translations.yml) workflow
 runs `scan_translations.py` daily. It uses Claude Haiku to checl whether the
 translations contain anything that should not be published and fails with a
-report if they do. It needs an `ANTHROPIC_API_KEY` secret.
-
-If a string is flagged by mistake, add its digest, as given in the log,
-to `scan_translations_ignore.txt`.
+report if they do. If a string is flagged by mistake, add its digest, as given
+in the log, to `scan_translations_ignore.txt`.
 
 ## Manually rebuild a branch
 

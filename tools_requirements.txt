@@ -1,5 +1,5 @@
-anthropic
-babel
-GitPython
-tabulate
-zc.lockfile
+anthropic==2.21.0
+babel==2.19.0
+GitPython==3.2.1
+tabulate==0.10.0
+zc.lockfile==4.1

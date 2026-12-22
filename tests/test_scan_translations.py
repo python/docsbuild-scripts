@@ -390,3 +390,24 @@ def test_links_of_a_long_word() -> None:
     assert scan_translations.find_links("a" * 500_000) == set()
     assert scan_translations.find_links("a" * 500_000 + "://b.example") != set()
     assert scan_translations.find_links("-https://b.example") == {"https://b.example"}
+
+
+def test_github_identity_token(monkeypatch) -> None:
+    def request(method, url, headers, timeout):
+        assert (
+            url
+            == "https://github.example/token?id=1&audience=https://api.anthropic.com"
+        )
+        assert headers == {"Authorization": "Bearer request-token"}
+        return SimpleNamespace(status=status, json=lambda: {"value": "identity-token"})
+
+    monkeypatch.setenv(
+        "ACTIONS_ID_TOKEN_REQUEST_URL", "https://github.example/token?id=1"
+    )
+    monkeypatch.setenv("ACTIONS_ID_TOKEN_REQUEST_TOKEN", "request-token")
+    monkeypatch.setattr(scan_translations.urllib3, "request", request)
+    status = 200
+    assert scan_translations.github_identity_token() == "identity-token"
+    status = 403
+    with pytest.raises(RuntimeError, match="HTTP 403"):
+        scan_translations.github_identity_token()

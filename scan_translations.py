@@ -20,8 +20,6 @@ sends the strings that are new. However, flagged strings are not remembered, the
 until they are removed from the translation or listed in the ignore file.
 """
 
-from __future__ import annotations
-
 import argparse
 import concurrent.futures
 import contextlib
@@ -31,11 +29,14 @@ import hashlib
 import io
 import json
 import logging
+import os
 import re
 import subprocess
 import tempfile
 import time
+from collections.abc import Iterator, Sequence, Set
 from pathlib import Path
+from typing import Self
 
 import anthropic
 import urllib3
@@ -43,10 +44,6 @@ from babel.messages import mofile
 from babel.messages.pofile import read_po
 
 import build_docs
-
-TYPE_CHECKING = False
-if TYPE_CHECKING:
-    from collections.abc import Iterator, Sequence, Set
 
 logger = logging.getLogger(__name__)
 
@@ -186,7 +183,7 @@ class Cache:
     flagged: dict[str, tuple[str, str]] = dataclasses.field(default_factory=dict)
 
     @classmethod
-    def load(cls) -> Cache:
+    def load(cls) -> Self:
         if not CACHE_FILE.exists():
             return cls()
         data = json.loads(CACHE_FILE.read_text(encoding="UTF-8"))
@@ -524,6 +521,21 @@ def scan_language(
     return findings
 
 
+def github_identity_token() -> str:
+    """Ask GitHub Actions for a token that tells which workflow this is."""
+    response = urllib3.request(
+        "GET",
+        f"{os.environ['ACTIONS_ID_TOKEN_REQUEST_URL']}&audience=https://api.anthropic.com",
+        headers={
+            "Authorization": f"Bearer {os.environ['ACTIONS_ID_TOKEN_REQUEST_TOKEN']}"
+        },
+        timeout=30,
+    )
+    if response.status != 200:
+        raise RuntimeError(f"No identity token from GitHub: HTTP {response.status}")
+    return response.json()["value"]
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
     parser.add_argument(
@@ -551,8 +563,17 @@ def main() -> int:
 
     scanner = None
     if not args.dry_run:
+        credentials = None
+        if "ACTIONS_ID_TOKEN_REQUEST_URL" in os.environ:
+            # In the workflow, no key is stored: GitHub's token is exchanged
+            # for one that lasts ten minutes, each time it is about to expire.
+            credentials = anthropic.WorkloadIdentityCredentials(
+                identity_token_provider=github_identity_token,
+                federation_rule_id=os.environ["ANTHROPIC_FEDERATION_RULE_ID"],
+                organization_id=os.environ["ANTHROPIC_ORGANIZATION_ID"],
+            )
         # Many retries: on a low rate limit, waiting is all it takes.
-        client = anthropic.Anthropic(max_retries=8)
+        client = anthropic.Anthropic(credentials=credentials, max_retries=8)
         scanner = Scanner(client, time.monotonic() + MAX_MINUTES * 60)
 
     languages = build_docs.parse_languages_from_config().filter(args.languages or ())

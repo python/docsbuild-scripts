@@ -16,10 +16,13 @@ env:
 jobs:
   scan:
     name: Scan translations for harmful content
-    # No key to run it daily in forks.
+    # Forks can't call Claude.
     if: github.event_name != 'schedule' || github.repository_owner == 'python'
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    environment: scan-translations
+    permissions:
+      id-token: write
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -47,7 +50,8 @@ jobs:
         # More than the script gives itself, so that the cache gets saved.
         timeout-minutes: 330
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_FEDERATION_RULE_ID: ${{ vars.ANTHROPIC_FEDERATION_RULE_ID }}
+          ANTHROPIC_ORGANIZATION_ID: ${{ vars.ANTHROPIC_ORGANIZATION_ID }}
         run: python scan_translations.py
 
       - name: Save the scan cache
