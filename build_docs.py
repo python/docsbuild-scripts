@@ -484,8 +484,13 @@ class Repository:
 
     def switch(self, branch_or_tag: str) -> None:
         """Reset and cleans the repository to the given branch or tag."""
-        self.run("reset", "--hard", self.get_ref(branch_or_tag), "--")
+        ref = self.get_ref(branch_or_tag)
+        # Start from an empty directory as reset alone leaves the files that
+        # did not change, even when a .gitattributes that is now gone made
+        # the checkout differ from the repository.
+        self.run("read-tree", "--empty")
         self.run("clean", "-dfqx")
+        self.run("reset", "--hard", ref, "--")
 
     def clone(self) -> bool:
         """Maybe clone the repository, if not already cloned."""
@@ -735,7 +740,9 @@ class DocBuilder:
         It could be enhanced to also search for tags.
         """
         remote_branches = self.translation_repo.run("branch", "-r").stdout
-        branches = re.findall(r"/([0-9]+\.[0-9]+)$", remote_branches, re.M)
+        branches = re.findall(
+            r"^ *origin/(3\.(?:0|[1-9][0-9]*))$", remote_branches, re.M
+        )
         return locate_nearest_version(branches, self.build_meta.version)
 
     def build(self) -> None:

@@ -1,6 +1,6 @@
-jinja2
-platformdirs
-sentry-sdk>=3.0.0
-tomlkit>=0.15.2
-urllib3>=2.8.0
-zc.lockfile
+jinja2==3.1.6
+platformdirs==4.15.1
+sentry-sdk==3.1.0
+tomlkit==0.15.3
+urllib3==2.8.1
+zc.lockfile==4.1

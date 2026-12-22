@@ -1,5 +1,6 @@
 /build_root/
 /logs/
+/scan-cache/
 /www/
 # temporary lock files created while building the docs
 build_docs.lock
